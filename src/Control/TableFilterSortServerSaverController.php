@@ -28,6 +28,8 @@ class TableFilterSortServerSaverController extends Controller
 {
     protected $parentPageID;
 
+    protected $myTitle;
+
     /**
      * Default URL handlers - (Action)/(ID)/(OtherID).
      */
@@ -115,7 +117,7 @@ class TableFilterSortServerSaverController extends Controller
         if ($this->dataToSave()) {
             $this->myTitle = 'Save ' . $this->parentPageID . ' ... ';
 
-            return $this->renderWith('TableFilterSortServerSaverController ');
+            return $this->renderWith('TableFilterSortServerSaverController');
         }
 
         return 'NO DATA TO BE SAVED ...';
@@ -123,14 +125,14 @@ class TableFilterSortServerSaverController extends Controller
 
     public function dosave($data, $form)
     {
-        $title = Convert::raw2sql($data['Title']);
+        $title = $data['Title'];
         if ($title) {
             $dataToSave = $this->dataToSave();
             if ($dataToSave) {
                 $obj = TableFilterSortServerSaver::find_or_create($title, $this->parentPageID);
                 $obj->Data = json_encode($dataToSave);
-                $obj->Description = Convert::raw2sql($data['Description']);
-                $obj->Author = Convert::raw2sql($data['Author']);
+                $obj->Description = $data['Description'];
+                $obj->Author = $data['Author'];
                 $obj->write();
                 foreach ($data['TagsTempField'] as $tag) {
                     $tag = trim((string) $tag);
@@ -147,13 +149,13 @@ class TableFilterSortServerSaverController extends Controller
             $form->setMessage('Please provide title', 'bad');
         }
 
-        return $this->RenderWith('TableFilterSortServerSaverController ');
+        return $this->RenderWith('TableFilterSortServerSaverController');
     }
 
     public function load($request)
     {
         $this->getResponse()->addHeader('Content-Type', 'application/json');
-        $urlSegment = Convert::raw2sql($request->param('ID'));
+        $urlSegment = $request->param('ID');
         $obj = TableFilterSortServerSaver::get()->setUseCache(true)->filter(['URLSegment' => $urlSegment])->first();
         if ($obj) {
             return json_encode(
@@ -231,7 +233,7 @@ class TableFilterSortServerSaverController extends Controller
     protected function init()
     {
         parent::init();
-        $this->parentPageID = Convert::raw2sql($this->request->param('ID'));
+        $this->parentPageID = $this->request->param('ID');
 
         Requirements::javascript('silverstripe/admin: thirdparty/jquery/jquery.js');
         TableFilterSortAPI::include_requirements();

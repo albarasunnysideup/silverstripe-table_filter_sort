@@ -4,7 +4,6 @@ namespace Sunnysideup\TableFilterSort\Model;
 
 use Override;
 use SilverStripe\Core\Config\Config;
-use SilverStripe\Core\Convert;
 use SilverStripe\ORM\DataObject;
 
 /**
@@ -106,7 +105,7 @@ class TableFilterSortServerSaver extends DataObject
             return $className::create();
         }
 
-        $obj = $className::get()->setUseCache($cacheDataObjectGetOne = false)->filter('LOWER("Title") =\'' . Convert::raw2sql($titleToLower) . "' AND ParentPageID = '" . Convert::raw2sql($parentPageID) . "'")->first();
+        $obj = $className::get()->setUseCache($cacheDataObjectGetOne = false)->where(['LOWER("Title") = ?' => $titleToLower, '"ParentPageID" = ?' => $parentPageID])->first();
         if (! $obj) {
             $obj = $className::create();
         }

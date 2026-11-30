@@ -61,9 +61,7 @@ class TableFilterSortAPI extends ModelData
         $includeInPage = false,
         $jsSettings = null
     ) {
-        if (null === $jsSettings) {
-            $jsSettings = self::$js_settings;
-        }
+        $jsSettings ??= self::$js_settings;
 
         if (isset($jsSettings['rowRawData'])) {
             $jsSettings = self::workOutJSSettings($jsSettings);

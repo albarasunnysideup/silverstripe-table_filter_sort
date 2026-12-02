@@ -1,0 +1,216 @@
+<main class="tfs-holder loading">
+
+            <div class="loading-screen">
+                <p class="loader">loading ...</p>
+                <div class="load-bar">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+            </div>
+
+            <div class="tfs-more-entries pagination-top">
+                <span class="line">
+                    <span class="pagination"></span>
+                </span>
+            </div>
+
+            <div class="tfs-current-favourites header-block">
+                <ul>
+                    <li class="filter-for-favourites tfs-action">
+                        <a href="#">Show Favourites</a>
+                    </li>
+                    <li class="tfs-save-and-load load favourites tfs-action">
+                        <a href="#">Load Favourites</a>
+                    </li>
+                    <li class="tfs-save-and-load save favourites tfs-action">
+                        <a href="#">Save Favourites</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="tfs-common-content-holder header-block" data-title="Common Info"></div>
+
+            <div class="tfs-filter-form-holder header-block">
+                <div class="tfs-filter-form-holder-section top left">
+                    <ul>
+                        <li class="tfs-open-filter-form tfs-action open-filter">
+                            <a href="#">Create Filter</a>
+                        </li>
+                        <li class="quick-keyword tfs-action">
+                            <input name="QuickKeyword" placeholder="Quick Search ..." />
+                        </li>
+                    </ul>
+                </div>
+                <div class="tfs-filter-form-holder-section top right">
+                    <ul>
+
+                        <li class="tfs-save-and-load save filters tfs-action">
+                            <a href="#">Save Filter</a>
+                        </li>
+                        <li class="tfs-save-and-load load filters tfs-action">
+                            <a href="#">Load Filter</a>
+                        </li>
+                        <li class="tfs-current-search-holder" data-no-filter-text="No filter selected"></li>
+                        <li class="tfs-match-count-holder">
+                            <strong>Results:</strong>
+                            <span class="match-row-number">0</span> /
+                            <span class="total-row-number">0</span>
+                        </li>
+                        <li class="tfs-no-match-count-holder">
+                            <strong>Total Rows:</strong>
+                            <span class="total-row-number">0</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="tfs-filter-form-inner"></div>
+
+                <div class="tfs-filter-form-holder-section bottom left">
+                    <ul>
+                        <li class="tfs-clear tfs-action">
+                            <a href="#">Clear Filter</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="tfs-filter-form-holder-section bottom right">
+                    <ul>
+                        <li class="tfs-open-filter-form tfs-action">
+                            <a href="#">Close and Apply</a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+
+            <table class="tfs-table">
+                <thead class="header-block">
+                    <tr>
+                        <th>MORE</th>
+                        <th>MARK</th>
+                        <th scope="col">
+                            <a href="#"
+                                class="sortable"
+                                data-sort-field="SKU"
+                                data-sort-direction="asc"
+                                data-sort-type="number"
+                            >SKU</a>
+                        </th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Producer</th>
+                        <th scope="col">Colour</th>
+                        <th scope="col">
+                            <a href="#"
+                                class="sortable"
+                                data-sort-field="Size"
+                                data-sort-direction="asc"
+                                data-sort-type="string"
+                            >Size</a>
+                        </th>
+                        <th scope="col">
+                            <a href="#"
+                                class="sortable"
+                                data-sort-field="Weight"
+                                data-sort-direction="asc"
+                                data-sort-type="number"
+                            >Weight</a>
+                        </th>
+                        <th scope="col">
+                            <a href="#"
+                                class="sortable"
+                                data-sort-field="Price"
+                                data-sort-direction="desc"
+                                data-sort-type="number"
+                                data-sort-default="true"
+                            >Price</a>
+                        </th>
+                        <th scope="col">
+                            <a href="#"
+                                class="sortable"
+                                data-sort-field="Rating"
+                                data-sort-direction="desc"
+                                data-sort-type="number"
+                            >Rating</a>
+                        </th>
+                        <th scope="col">Description</th>
+                        <th scope="col">User Input
+                            <a href="#"
+                                class="sortable"
+                                data-sort-field="your selection"
+                                data-sort-direction="asc"
+                                data-sort-type="string"
+                            >Selection?</a>
+                            <a href="#"
+                                class="sortable"
+                                data-sort-field="your description"
+                                data-sort-direction="asc"
+                                data-sort-type="string"
+                            >description?</a>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+        <tr class="tfstr" id="{{=it.RowID}}">
+            <td><a href="#" class="more">+</a></td>
+            <td><a href="#" class="adf" title="Add to Favourites">♥</a></td>
+            <th scope="row">
+                <span data-filter="SKU">{{=it.SKU}}</span><br>
+                <p style="display: none;" class="hidden">
+                    Some more content goes here.
+                </p>
+            </th>
+            <td><span data-filter="Type">{{=it.Type}}</span></td>
+            <td><span data-filter="OriginalProducer">{{=it.OriginalProducer}}</span></td>
+            <td><span data-filter="Colour" class="dl">{{=it.Colour}}</span></td>
+            <td><span data-filter="Size">{{=it.Size}}</span></td>
+            <td><span data-filter="Weight">{{=it.Weight}}</span></td>
+            <td><span data-filter="Price">{{=it.Price}}</span></td>
+            <td><span data-filter="Rating">{{=it.Rating}}</span></td>
+            <td>
+                {{?it.Tags}}
+                <ul>
+                    {{~it.Tags : Tag}}
+                    <li><span data-filter="Tags" class="dl">{{=Tag}}</span></li>
+                    {{~}}
+                </ul>
+                {{?}}
+                <div style="display: none;" class="hidden">
+                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit cum nullam, risus posuere ligula eget ullamcorper orci ultricies neque lobortis suspendisse, sodales accumsan mus eleifend vulputate magna ornare at.</p>
+                </div>
+            </td>
+            <td>
+                your description: <input name="rating" data-filter="your description" type="text" data-tfsvalue="{{=it.InputValue}}">
+                your selected: <select name="selection" data-filter="your selection" data-tfsvalue="{{=it.SelectValue}}">
+                    <option value="yes">yes</option>
+                    <option value="no">no</option>
+                    <option value="maybe">maybe</option>
+                </select>
+            </td>
+        </tr>
+
+                        </tbody>
+            </table>
+
+            <p class="message warning no-matches-message">No entries match your filter</p>
+
+            <div class="tfs-more-entries pagination-bottom">
+                <span class="line">
+                    <span class="pagination"></span>
+                </span>
+            </div>
+
+            <div class="tfs-more-entries-always-show">
+                <span class="line">
+                    <strong>Entries per Page:</strong>
+                    <span class="total-showing-row-number">
+                        <input type="number" min="1" max="10000" step="50" name="VisibleRowCount" class="visible-row-count" />
+                    </span> -
+                    <strong>Currently Showing:</strong>
+                    <span class="min-row-number">0</span> - <span class="max-row-number">0</span> of <span class="match-row-number"></span> / <span class="total-row-number">0</span>
+                </span>
+            </div>
+
+        </main>

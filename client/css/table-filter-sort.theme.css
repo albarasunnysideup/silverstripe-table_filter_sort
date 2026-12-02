@@ -1,14 +1,41 @@
+/*
+ * table-filter-sort - default THEME (optional).
+ *
+ * Re-colour everything by overriding these custom properties, e.g.
+ *
+ *   .tfs-holder { --tfs-header-block-bg: #003366; --tfs-font-size: 15px; }
+ */
 
-
+:where(.tfs-holder, .tfs-modal) {
+    --tfs-font-family: sans-serif;
+    --tfs-font-size: 13px;
+    --tfs-text: #2e003e;
+    --tfs-muted-text: #3d1e6d;
+    --tfs-link: #005994;
+    --tfs-header-block-bg: #115429;
+    --tfs-table-head-bg: #338a52;
+    --tfs-filter-bg: #554363;
+    --tfs-filter-open-bg: #3d2352;
+    --tfs-row-bg: #e1e2e1;
+    --tfs-alert: crimson;
+    --tfs-highlight: pink;
+    --tfs-favourite: red;
+    --tfs-loader-1: #da4733;
+    --tfs-loader-2: #3b78e7;
+    --tfs-loader-3: #fdba2c;
+    --tfs-control-height: 30px;
+    --tfs-scrollbar: rgb(255 255 255 / 0.4);
+    --tfs-scrollbar-hover: rgb(255 255 255 / 0.7);
+}
 
 /*
  * **********************************************
  * BASICS
  */
 .tfs-holder * {
-    font-family: sans-serif;
-    font-size: 13px;
-    color: #2e003e;
+    font-family: var(--tfs-font-family);
+    font-size: var(--tfs-font-size);
+    color: var(--tfs-text);
 }
 
 .tfs-holder h1 {
@@ -24,7 +51,7 @@
 }
 
 .tfs-holder a {
-    color: #005994;
+    color: var(--tfs-link);
 }
 
 .tfs-holder ul {
@@ -44,7 +71,7 @@
  */
 
 .tfs-holder .header-block {
-    background-color: #115429;
+    background-color: var(--tfs-header-block-bg);
     border-bottom: 2px solid #fff;
     clear: both;
 }
@@ -68,15 +95,15 @@
 .tfs-holder table thead td,
 .tfs-holder table thead th
 {
-    background-color: #338a52;
+    background-color: var(--tfs-table-head-bg);
     padding: 0.4vw;
 }
 
 .tfs-holder .tfs-filter-form-holder {
-    background-color: #554363;
+    background-color: var(--tfs-filter-bg);
 }
 .filter-is-open.tfs-holder .tfs-filter-form-holder {
-    background-color: #3d2352;
+    background-color: var(--tfs-filter-open-bg);
 }
 
 /*
@@ -90,8 +117,8 @@
 }
 
 .tfs-holder a:active {
-    color: crimson;
-    background-color: pink;
+    color: var(--tfs-alert);
+    background-color: var(--tfs-highlight);
 }
 
 
@@ -120,7 +147,7 @@
  */
 
 .tfs-current-favourites {
-    background-color: pink;
+    background-color: var(--tfs-highlight);
     border: 1px solid #fff;
     padding: 10px;
     overflow: hidden;
@@ -158,7 +185,7 @@
 .no-matches-message {
     display: none;
     text-align: center;
-    background-color: crimson;
+    background-color: var(--tfs-alert);
     border-radius: 3px;
     color: #fff;
     font-weight: bold;
@@ -195,7 +222,7 @@
 }
 .tfs-holder .tfs-clear a:hover {
     background-image: url('data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" fill="%23FF0000" height="24" viewBox="0 0 24 24" width="24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
-    background-color: pink;
+    background-color: var(--tfs-highlight);
 }
 
 .tfs-holder .tfs-open-filter-form a {
@@ -372,19 +399,18 @@ li.tfs-save-and-load.save.filters,
 }
 
 
-
 .tfs-filter-form-holder .quick-keyword input::-webkit-input-placeholder { /* Chrome */
-  color: #3d1e6d;
+  color: var(--tfs-muted-text);
 }
 .tfs-filter-form-holder .quick-keyword input:-ms-input-placeholder { /* IE 10+ */
-  color: #3d1e6d;
+  color: var(--tfs-muted-text);
 }
 .tfs-filter-form-holder .quick-keyword input::-moz-placeholder { /* Firefox 19+ */
-  color: #3d1e6d;
+  color: var(--tfs-muted-text);
   opacity: 1;
 }
 .tfs-filter-form-holder .quick-keyword input:-moz-placeholder { /* Firefox 4 - 18 */
-  color: #3d1e6d;
+  color: var(--tfs-muted-text);
   opacity: 1;
 }
 /*
@@ -558,7 +584,7 @@ li.tfs-save-and-load.save.filters,
 .tfs-holder table tbody td {
     border-bottom: 1px solid rgba(255,255,255, 0.6);
     border-left: 1px solid rgba(255,255,255, 0.4);
-    background-color: #e1e2e1;
+    background-color: var(--tfs-row-bg);
     text-align: left;
     padding: 0.7vw;
     vertical-align: top;
@@ -579,12 +605,10 @@ li.tfs-save-and-load.save.filters,
  */
 
 
-
 /*
  * **********************************************
  * TABLE ROWS
  */
-
 
 
 .tfs-holder tr.hide,
@@ -622,7 +646,7 @@ li.tfs-save-and-load.save.filters,
 
 .tfs-holder tbody span.dl-on {
     color: #fff!important;
-    background-color: #338a52!important;
+    background-color: var(--tfs-table-head-bg)!important;
     display: inline-block;
     border-radius: 3px;
     padding: 0.3rem;
@@ -635,7 +659,7 @@ li.tfs-save-and-load.save.filters,
  */
 
 .tfs-holder .fav .adf {
-    color: red;
+    color: var(--tfs-favourite);
 }
 
 
@@ -643,7 +667,6 @@ li.tfs-save-and-load.save.filters,
  * **********************************************
  * BUTTONS
  */
-
 
 
 /*
@@ -682,41 +705,33 @@ li.tfs-save-and-load.save.filters,
 }
 
 .tfs-more-entries-always-show * {
-    color: #3d1e6d;
+    color: var(--tfs-muted-text);
 }
 
 /*
  * **********************************************
- * MODAL
+ * MODAL (native <dialog>)
  */
 
-#simplemodal-overlay {
-    background-color: #000!important;
+.tfs-modal::backdrop {
+    background-color: rgb(0 0 0 / 0.75);
 }
 
-.simplemodal-close {
-    cursor: pointer;
-    position: absolute;
-    top: 17px;
-    right: 21px;
-    padding: 5px;
+.tfs-modal {
+    border-radius: 3px;
+}
+
+.tfs-modal-close {
+    border: 0;
+    background: transparent;
     color: #aaa;
     font-size: 20px;
 }
 
-.simplemodal-close:hover {
+.tfs-modal-close:hover,
+.tfs-modal-close:focus-visible {
     color: #000;
 }
-
-.simplemodal-container {
-    border-radius: 3px!important;
-}
-
-.simplemodal-wrap {
-    overflow: hidden!important;
-    box-sizing: border-box;
-}
-
 
 /*
  * **********************************************
@@ -790,25 +805,9 @@ li.tfs-save-and-load.save.filters,
     content: ' »';
 }
 
-#simplemodal-overlay:before {
-    content: '×';
-    position: fixed;
-    right: 10px;
-    top: 10px;
-    color: #fff;
-    font-size: 50px;
-    line-height: 0.5;
-    display: block;
-    cursor: pointer;
-}
-
-
-
-
-
 body .loading p {
     text-align: center;
-    color: #2e003e;
+    color: var(--tfs-text);
 }
 
 .tfs-holder .load-bar {
@@ -817,7 +816,7 @@ body .loading p {
     right: 0;
     left: 0;
     height: 6px;
-    background-color: #fdba2c;
+    background-color: var(--tfs-loader-3);
 }
 
 .tfs-holder .bar {
@@ -831,7 +830,7 @@ body .loading p {
 }
 
 .tfs-holder .bar:nth-child(1) {
-    background-color: #da4733;
+    background-color: var(--tfs-loader-1);
     -moz-animation: loading 3s linear infinite;
     -o-animation: loading 3s linear infinite;
     -webkit-animation: loading 3s linear infinite;
@@ -839,7 +838,7 @@ body .loading p {
 }
 
 .tfs-holder .bar:nth-child(2) {
-    background-color: #3b78e7;
+    background-color: var(--tfs-loader-2);
     -moz-animation: loading 3s linear 1s infinite;
     -o-animation: loading 3s linear 1s infinite;
     -webkit-animation: loading 3s linear 1s infinite;
@@ -847,7 +846,7 @@ body .loading p {
 }
 
 .tfs-holder .bar:nth-child(3) {
-    background-color: #fdba2c;
+    background-color: var(--tfs-loader-3);
     -moz-animation: loading 3s linear 2s infinite;
     -o-animation: loading 3s linear 2s infinite;
     -webkit-animation: loading 3s linear 2s infinite;
@@ -893,7 +892,6 @@ body .loading p {
 }
 
 
-
 /*
  * **********************************************
  * MEDIA QUERIES
@@ -911,9 +909,6 @@ body .loading p {
 
 
 @media screen and (min-width: 550px) and (max-width: 949px) {
-    .tfs-holder body {
-        padding: 1rem;
-    }
     .tfs-holder .header-block .tfs-filter-column {
         width: calc(33% - 20px);
         float: left;
@@ -929,9 +924,6 @@ body .loading p {
 }
 
 @media screen and (min-width: 950px) {
-    .tfs-holder body {
-        padding: 2rem;
-    }
     .tfs-holder .header-block .tfs-filter-column {
         width: calc(20% - 20px);
         float: left;
@@ -947,26 +939,6 @@ body .loading p {
 }
 
 
-
-
-
-/** just adding 1 PX to header cells to make it perfect! */
-
-@media screen and (-webkit-min-device-pixel-ratio:0) {
-  /* CSS Statements that only apply on webkit-based browsers (Chrome, Safari, etc.) */
-    .fixed-header .tfs-table thead tr: first {
-        padding-left: 13px!important;
-    }
-}
-
-@-moz-document url-prefix() {
-    .fixed-header .tfs-table thead {
-        margin-left: -1px;
-    }
-}
-
-
-
 @media screen and (max-width: 750px) {
     #tfs-modal-pop-up th, #tfs-modal-pop-up td {
         display: none;
@@ -974,9 +946,226 @@ body .loading p {
     #tfs-modal-pop-up th:nth-child(2), #tfs-modal-pop-up td:nth-child(2) {
         display: table-cell;
     }
-    #simplemodal-overlay:before {
-        right: 0px;
-        top: 0px;
     }
 
+
+/*
+ * **********************************************
+ * AUTOCOMPLETE (tag filters)
+ */
+
+.awesomplete > ul {
+    border-radius: .3em;
+    margin: .2em 0 0;
+    background: hsla(0,0%,100%,.9);
+    background: linear-gradient(to bottom right, white, hsla(0,0%,100%,.8));
+    border: 1px solid rgba(0,0,0,.3);
+    box-shadow: .05em .2em .6em rgba(0,0,0,.2);
+    text-shadow: none;
+}
+
+@supports (transform: scale(0)) {
+    .awesomplete > ul {
+        transition: .3s cubic-bezier(.4,.2,.5,1.4);
+        transform-origin: 1.43em -.43em;
+    }
+
+    .awesomplete > ul[hidden],
+    .awesomplete > ul:empty {
+        opacity: 0;
+        transform: scale(0);
+        display: block;
+        transition-timing-function: ease;
+    }
+}
+
+    /* Pointer */
+    .awesomplete > ul:before {
+        content: "";
+        position: absolute;
+        top: -.43em;
+        left: 1em;
+        width: 0; height: 0;
+        padding: .4em;
+        background: white;
+        border: inherit;
+        border-right: 0;
+        border-bottom: 0;
+        -webkit-transform: rotate(45deg);
+        transform: rotate(45deg);
+    }
+
+    .awesomplete > ul > li {
+        position: relative;
+        padding: .2em .5em;
+        cursor: pointer;
+    }
+
+    .awesomplete > ul > li:hover {
+        background: hsl(200, 40%, 80%);
+        color: black;
+    }
+
+    .awesomplete > ul > li[aria-selected="true"] {
+        background: hsl(205, 40%, 40%);
+        color: white;
+    }
+
+        .awesomplete mark {
+            background: hsl(65, 100%, 50%);
+        }
+
+        .awesomplete li:hover mark {
+            background: hsl(68, 100%, 41%);
+        }
+
+        .awesomplete li[aria-selected="true"] mark {
+            background: hsl(86, 100%, 21%);
+            color: inherit;
+        }
+
+.tfs-holder .awesomplete mark {
+    color: inherit;
+}
+
+/*
+ * **********************************************
+ * ACCESSIBILITY
+ */
+
+.tfs-holder a:focus-visible,
+.tfs-holder input:focus-visible,
+.tfs-holder select:focus-visible,
+.tfs-holder [role="button"]:focus-visible {
+    outline: 2px solid var(--tfs-link);
+    outline-offset: 2px;
+}
+
+/*
+ * **********************************************
+ * TOP BAR: "Create Filter" button + quick search, same height, side by side
+ */
+
+.tfs-holder .tfs-filter-form-holder-section.top li {
+    vertical-align: middle;
+}
+
+.tfs-holder .tfs-filter-form-holder-section .tfs-open-filter-form.open-filter,
+.tfs-holder .tfs-filter-form-holder .quick-keyword {
+    height: var(--tfs-control-height) !important;
+}
+
+.tfs-holder .tfs-filter-form-holder-section .tfs-open-filter-form.open-filter {
+    width: auto !important;
+}
+
+.tfs-holder .tfs-open-filter-form.open-filter a,
+.tfs-holder .tfs-open-filter-form.open-filter a:hover,
+.filter-is-open.tfs-holder .tfs-open-filter-form.open-filter a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    height: var(--tfs-control-height);
+    padding: 0 14px;
+    text-indent: 0;
+    color: #fff !important;
+    opacity: 1;
+    font-weight: bold;
+    white-space: nowrap;
+    background-image: none;
+    background-color: rgb(255 255 255 / 0.15);
+    border: 1px solid rgb(255 255 255 / 0.6);
+    border-radius: 3px;
+}
+
+.tfs-holder .tfs-open-filter-form.open-filter a:hover,
+.tfs-holder .tfs-open-filter-form.open-filter a:focus-visible,
+.filter-is-open.tfs-holder .tfs-open-filter-form.open-filter a {
+    background-color: rgb(255 255 255 / 0.3);
+}
+
+.tfs-holder .header-block .quick-keyword input,
+.tfs-holder .header-block .quick-keyword input:focus {
+    box-sizing: border-box;
+    height: var(--tfs-control-height);
+    margin: 0;
+    padding: 0 8px;
+}
+
+/*
+ * **********************************************
+ * SCROLL BARS in the filter columns
+ */
+
+.tfs-holder .header-block .tfs-filter-column {
+    scrollbar-width: thin;
+    scrollbar-color: var(--tfs-scrollbar) transparent;
+    overscroll-behavior: contain;
+}
+
+.tfs-holder .header-block .tfs-filter-column::-webkit-scrollbar {
+    width: 8px;
+}
+
+.tfs-holder .header-block .tfs-filter-column::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.tfs-holder .header-block .tfs-filter-column::-webkit-scrollbar-thumb {
+    background-color: var(--tfs-scrollbar);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.tfs-holder .header-block .tfs-filter-column::-webkit-scrollbar-thumb:hover {
+    background-color: var(--tfs-scrollbar-hover);
+}
+
+/*
+ * **********************************************
+ * COMMON INFO - collapsible (closed by default, see commonContentOpen)
+ */
+
+.tfs-holder .tfs-common-content-holder details > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.tfs-holder .tfs-common-content-holder details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.tfs-holder .tfs-common-content-holder details > summary::before {
+    content: '';
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 5px 0 5px 8px;
+    border-color: transparent transparent transparent currentColor;
+    color: #fff;
+    transition: transform 0.15s;
+}
+
+.tfs-holder .tfs-common-content-holder details[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+.tfs-holder .tfs-common-content-holder details > summary h3 {
+    display: inline;
+    margin: 0;
+    padding: 0;
+}
+
+.tfs-holder .tfs-common-content-holder details > ul {
+    margin-top: 10px;
+}
+
+.tfs-holder .tfs-common-content-holder details > summary:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
 }

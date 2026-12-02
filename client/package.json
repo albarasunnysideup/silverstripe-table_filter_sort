@@ -1,0 +1,89 @@
+{
+  "name": "table-filter-sort",
+  "version": "2.0.0",
+  "description": "Fast, dependency-free filtering, sorting, paging and favourites for complex HTML tables. Primarily written for the Silverstripe CMS.",
+  "keywords": [
+    "table",
+    "filter",
+    "sort",
+    "pagination",
+    "faceted-search",
+    "favourites",
+    "vanilla-js",
+    "no-jquery",
+    "silverstripe",
+    "Silverstripe-CMS"
+  ],
+  "license": "ISC",
+  "authors": [
+    {
+      "name": "Nicolaas Francken",
+      "email": "modules@sunnysideup.co.nz",
+      "role": "lead developer"
+    },
+    {
+      "name": "Anere Faithful",
+      "email": "faithful@infused.io",
+      "role": "support developer"
+    }
+  ],
+  "type": "module",
+  "main": "./dist/table-filter-sort.mjs",
+  "module": "./dist/table-filter-sort.mjs",
+  "types": "./types/index.d.ts",
+  "unpkg": "./dist/table-filter-sort.min.js",
+  "jsdelivr": "./dist/table-filter-sort.min.js",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/table-filter-sort.mjs",
+      "default": "./dist/table-filter-sort.mjs"
+    },
+    "./auto": {
+      "types": "./types/index.d.ts",
+      "import": "./src/auto.js",
+      "default": "./src/auto.js"
+    },
+    "./src/*": "./src/*",
+    "./css": "./dist/table-filter-sort.css",
+    "./theme.css": "./dist/table-filter-sort.theme.css",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css",
+    "./src/auto.js",
+    "./dist/table-filter-sort.min.js",
+    "./dist/table-filter-sort.js"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "css",
+    "types",
+    "README.md",
+    "CHANGELOG.md",
+    "UPGRADING.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "browserslist": [
+    "defaults and supports es6-module"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "size": "node scripts/size.mjs",
+    "demo": "npm run build && npx --yes serve .",
+    "prepublishOnly": "npm test && npm run build"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
+  }
+}

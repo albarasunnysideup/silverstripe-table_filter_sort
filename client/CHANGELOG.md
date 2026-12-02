@@ -1,0 +1,37 @@
+# Changelog
+
+## 2.0.0
+
+Complete rewrite. See [UPGRADING.md](UPGRADING.md) for details.
+
+### Removed
+- jQuery, jquery.simplemodal, js-cookie, Awesomplete, doT and jsurl dependencies
+  (template engine and JSURL are bundled as small, compatible ES modules).
+- The cloned "floating" table header.
+- `String.prototype` extensions.
+
+### Added
+- ES module + classic auto-initialising script builds, TypeScript types.
+- Sticky header with plain CSS (`position: sticky`).
+- Theme driven by CSS custom properties (`--tfs-*`).
+- `tfs:ready`, `tfs:filter`, `tfs:sort`, `tfs:render` events; `ready` promise; `destroy()`.
+- Accessible tag autocomplete (ARIA combobox), `aria-sort`, `aria-busy`,
+  `aria-current` pagination, keyboard operable "invert selection".
+- Date range filters for `DataType: 'date'` categories.
+- `<script type="text/x-tfs-template">` support for row templates.
+- Options: `templateCompiler`, `templateRowSelector`, `keywordSearchDelay`,
+  `slideDuration`, `tagMinChars`, `tagMaxItems`, `storageKeyPrefix`,
+  `fixedTableLayout`, `busyClass`, `onError` and the wording options.
+
+### Fixed
+- Many bugs (favourites persistence, lost rows / sort order, async loading,
+  XSS via the URL fragment, …) - listed in UPGRADING.md.
+
+### Performance (headless Chrome, same data, v1 → v2)
+- HTML mode, 5,000 rows: ready 2.9× faster, first keyword search ~97× faster,
+  sort 7× faster.
+- JSON mode, 20,000 rows: ready 2.5× faster.
+
+## 1.1.0 / 1.0.0
+
+jQuery plugin.

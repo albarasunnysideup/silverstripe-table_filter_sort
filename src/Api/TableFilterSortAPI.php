@@ -12,19 +12,12 @@ class TableFilterSortAPI extends ModelData
     protected static $js_settings = [];
 
     private static $js = [
-        'jsurl',
-        'jquery.simplemodal-1.4.5',
-        'js.cookies',
-        'awesomplete',
-        'doT',
-        'TableFilterSort',
+        'table-filter-sort',
     ];
 
     private static $css = [
-        'awesomplete',
-        'awesomplete.theme',
-        'TableFilterSort',
-        'TableFilterSort.theme',
+        'table-filter-sort',
+        'table-filter-sort.theme',
     ];
 
     public static function add_setting($key, $value)
@@ -50,7 +43,7 @@ class TableFilterSortAPI extends ModelData
     /**
      * @param string       $tableSelector  e.g. #MyTableHolder
      * @param array        $blockArray     files not to include (both CSS and JS)
-     * @param string       $jqueryLocation if you like to include jQuery then add link here... or set to false to not include jQuery at all
+     * @param string       $jqueryLocation deprecated and ignored: the JS no longer needs jQuery
      * @param bool         $includeInPage  would you like to include the css / js on the page itself?
      * @param array|string $jsSettings     add JS snippet for settings ...
      */
@@ -74,27 +67,15 @@ class TableFilterSortAPI extends ModelData
             //this must come first
             Requirements::customScript(
                 '
-                    if(Array.isArray(TableFilterSortVars) === false) {
-                        var TableFilterSortVars = [];
-                    }
-                    TableFilterSortVars.push(' . $jsSettings . ');
-                    TableFilterSortVars[TableFilterSortVars.length - 1].mySelector = "' . $mySelector . '";
+                    window.TableFilterSortVars = Array.isArray(window.TableFilterSortVars) ? window.TableFilterSortVars : [];
+                    window.TableFilterSortVars.push(Object.assign(' . $jsSettings . ', {mySelector: "' . $mySelector . '"}));
                 ',
-                'table_filter_sort'
+                'table_filter_sort_' . md5($tableSelector . $jsSettings)
             );
         }
 
         $js = Config::inst()->get(self::class, 'js');
         $css = Config::inst()->get(self::class, 'css');
-
-        //remove jQuery
-        if ('' !== $jqueryLocation) {
-            Requirements::javascript($jqueryLocation);
-            // if ($jqueryLocation) {
-            // }
-        } else {
-            Requirements::javascript('https://code.jquery.com/jquery-3.5.1.min.js');
-        }
 
         //block
         if (is_array($blockArray) && count($blockArray)) {
@@ -109,7 +90,7 @@ class TableFilterSortAPI extends ModelData
                     $link .= '.min';
                 }
 
-                Requirements::css('sunnysideup/table_filter_sort: client/css/' . $link . '.css');
+                Requirements::css('sunnysideup/table_filter_sort: client/dist/' . $link . '.css');
             }
 
             foreach ($js as $link) {
@@ -117,7 +98,7 @@ class TableFilterSortAPI extends ModelData
                     $link .= '.min';
                 }
 
-                Requirements::javascript('sunnysideup/table_filter_sort: client/javascript/' . $link . '.js');
+                Requirements::javascript('sunnysideup/table_filter_sort: client/dist/' . $link . '.js');
             }
         } else {
             //inline inclusion
@@ -132,7 +113,7 @@ class TableFilterSortAPI extends ModelData
                 }
 
                 $testFiles = [
-                    'vendor/sunnysideup/table_filter_sort/client/css/' . $link . '.css',
+                    'vendor/sunnysideup/table_filter_sort/client/dist/' . $link . '.css',
                 ];
                 $hasBeenIncluded = false;
                 foreach ($testFiles as $testFile) {
@@ -164,7 +145,7 @@ class TableFilterSortAPI extends ModelData
 
                 $testFile = $base . $link;
                 $testFiles = [
-                    'vendor/sunnysideup/table_filter_sort/client/javascript/' . $link . '.js',
+                    'vendor/sunnysideup/table_filter_sort/client/dist/' . $link . '.js',
                 ];
                 $hasBeenIncluded = false;
                 foreach ($testFiles as $testFile) {
@@ -178,7 +159,7 @@ class TableFilterSortAPI extends ModelData
                 }
 
                 if (! $hasBeenIncluded) {
-                    Requirements::themedJavascript('sunnysideup/table_filter_sort: client/javascript/' . $link . '.js');
+                    Requirements::themedJavascript('sunnysideup/table_filter_sort: client/dist/' . $link . '.js');
                 }
             }
 

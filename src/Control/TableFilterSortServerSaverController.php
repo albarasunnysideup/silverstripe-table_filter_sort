@@ -235,32 +235,22 @@ class TableFilterSortServerSaverController extends Controller
         parent::init();
         $this->parentPageID = $this->request->param('ID');
 
-        Requirements::javascript('silverstripe/admin: thirdparty/jquery/jquery.js');
         TableFilterSortAPI::include_requirements();
         Requirements::customScript('
-            jQuery(document).ready(
-                function() {
-                    jQuery(\'body\').on(
-                        \'click\',
-                        \'a.load\',
-                        function(event) {
-                            event.preventDefault();
-                            var url = jQuery(this).attr("href");
-                            window.top.history.pushState(null, null, url);
-                            window.top.jQuery.modal.close();
-                            return false;
-                        }
-                    );
-                    jQuery(\'a.load\').each(
-                        function(i, el) {
-                            var myEl = jQuery(el);
-                            var baseURL = window.top.location.protocol + "//" + window.top.location.host + window.top.location.pathname;
-                            var url = baseURL + "?load=" + jQuery(myEl).attr("href");
-                            jQuery(myEl).attr("href", url);
-                        }
-                    );
-                }
-            )
+            document.addEventListener("DOMContentLoaded", function() {
+                var baseURL = window.top.location.protocol + "//" + window.top.location.host + window.top.location.pathname;
+                document.body.addEventListener("click", function(event) {
+                    var link = event.target.closest("a.load");
+                    if (!link) { return; }
+                    event.preventDefault();
+                    window.top.history.pushState(null, null, link.getAttribute("href"));
+                    var dialog = window.top.document.querySelector("dialog.tfs-modal");
+                    if (dialog) { dialog.close(); }
+                });
+                document.querySelectorAll("a.load").forEach(function(el) {
+                    el.setAttribute("href", baseURL + "?load=" + el.getAttribute("href"));
+                });
+            });
         ');
     }
 

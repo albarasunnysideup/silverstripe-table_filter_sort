@@ -25,9 +25,8 @@
   },
   "extra": {
     "expose": [
-      "client/javascript",
-      "client/images",
-      "client/css"
+      "client/dist",
+      "client/images"
     ]
   },
   "autoload": {

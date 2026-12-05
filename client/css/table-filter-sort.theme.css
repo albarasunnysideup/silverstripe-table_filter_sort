@@ -457,6 +457,35 @@ li.tfs-save-and-load.save.filters,
     transform: none;
 }
 
+/* exclude (instead of "must have") - click to switch on / off */
+.tfs-filter-form-inner .exclude-selection {
+    cursor: pointer;
+    float: right;
+    margin-right: 6px;
+    background-image: url('data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" fill="%23FFFFFF" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0z" fill="none"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/></svg>');
+    text-indent: -9999px;
+    overflow: hidden;
+    width: 24px;
+    height: 24px;
+    display: block;
+    border-radius: 50%;
+    opacity: 0.6;
+}
+
+.tfs-filter-form-inner .exclude-selection:hover,
+.tfs-filter-form-inner .exclude-selection:focus-visible {
+    opacity: 1;
+}
+
+.tfs-filter-form-inner .excluding .exclude-selection {
+    opacity: 1;
+    background-color: var(--tfs-alert, crimson);
+}
+
+.tfs-filter-form-inner .excluding > ul label {
+    text-decoration: line-through;
+}
+
 
 .tfs-holder .header-block .tfs-filter-column ul,
 .tfs-holder .header-block .tfs-filter-column ul li {
@@ -561,6 +590,12 @@ li.tfs-save-and-load.save.filters,
     content: '/';
     display: inline-block;
     padding: 0 0.4em 0 0.4rem;
+}
+
+.tfs-current-search-holder .category em.not {
+    color: #fff;
+    font-weight: bold;
+    text-transform: uppercase;
 }
 
 .tfs-current-search-holder ul li span:last-child:after {

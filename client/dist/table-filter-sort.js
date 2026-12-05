@@ -182,6 +182,11 @@
       keywordPlaceholder: "separate phrases by comma",
       favouritesFilterLabel: "\u2764 \u2764 \u2764",
       inverseSelectionHTML: '<i class="material-icons">flip</i>',
+      inverseSelectionTitle: "invert selection",
+      excludeSelectionHTML: '<i class="material-icons">block</i>',
+      excludeSelectionTitle: "exclude the selection (instead of must have)",
+      /** shown in the "current filter" summary in front of excluded values */
+      excludedSummaryLabel: "not",
       modalCloseLabel: "close",
       errorMessage: "ERROR!",
       loadErrorMessage: "Error - trying it again ...",
@@ -246,6 +251,8 @@
       filterGroupClass: "tfs-filter-column",
       groupLabelClass: "tfs-group-label",
       inverseSelectionFilterClass: "inverse-selection",
+      excludeSelectionFilterClass: "exclude-selection",
+      excludingClass: "excluding",
       sortAscClass: "sort-asc",
       sortDescClass: "sort-desc",
       // ------------------------------------------------------------------
@@ -255,7 +262,7 @@
       cfi: {},
       /** reserved: categories that are OR instead of AND (kept in URLs for compatibility) */
       cfc: [],
-      /** reserved: category values to exclude (kept in URLs for compatibility) */
+      /** categories where the selected values are excluded instead of required: { Colour: true } */
       cfx: {},
       /** current sort: { sct: 'Price', sdi: 'asc' | 'desc' } */
       csr: {},
@@ -932,6 +939,7 @@
       });
       this.dataDictionary = dd;
       this.cfi = { ...this.cfi };
+      this.cfx = { ...this.cfx };
       this.csr = { ...this.csr };
       this.mfv = [...this.mfv];
       this.serverDataToApply = { ...this.serverDataToApply };
@@ -1521,7 +1529,15 @@
         });
         this._scheduleFilter();
       });
-      this._listen(inner, "keydown", `.${this.inverseSelectionFilterClass}`, (event, button) => {
+      this._listen(inner, "click", `.${this.excludeSelectionFilterClass}`, (event, button) => {
+        const group = button.closest(`.${this.filterGroupClass}`);
+        if (!group) return;
+        const excluding = group.classList.toggle(this.excludingClass);
+        button.setAttribute("aria-pressed", String(excluding));
+        this._scheduleFilter();
+      });
+      const keyboardButtons = `.${this.inverseSelectionFilterClass}, .${this.excludeSelectionFilterClass}`;
+      this._listen(inner, "keydown", keyboardButtons, (event, button) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           button.click();
@@ -1671,6 +1687,7 @@
         input.checked = false;
       } else {
         this.cfi = { Favourites: FAVOURITE_FILTER() };
+        this.cfx = {};
         this.createFilterForm();
       }
       this.runCurrentFilter();
@@ -1803,10 +1820,14 @@
       this.profileEnder("createFilterForm");
     }
     makeSectionHeaderForForm(type, category) {
-      const cls = `${this.filterGroupClass} ${type}${this.sectionFilterClassAppendix}`;
+      const excluding = this._isExcluding(category);
+      const cls = `${this.filterGroupClass} ${type}${this.sectionFilterClassAppendix}${excluding ? ` ${this.excludingClass}` : ""}`;
       let html = `<div class="${cls}" field-type="${escapeHtml(type)}" data-to-filter="${escapeHtml(category)}">`;
       if (type === "checkbox") {
-        html += `<span class="${this.inverseSelectionFilterClass}" role="button" tabindex="0" title="invert selection">${this.inverseSelectionHTML}</span>`;
+        html += `<span class="${this.inverseSelectionFilterClass}" role="button" tabindex="0" title="${escapeHtml(this.inverseSelectionTitle)}">${this.inverseSelectionHTML}</span>`;
+      }
+      if (type === "checkbox" || type === "tag") {
+        html += `<span class="${this.excludeSelectionFilterClass}" role="button" tabindex="0" aria-pressed="${excluding}" title="${escapeHtml(this.excludeSelectionTitle)}">${this.excludeSelectionHTML}</span>`;
       }
       html += `<label class="${this.groupLabelClass}">${this.getCategoryLabel(category)}</label><ul>`;
       return html;
@@ -1825,6 +1846,10 @@
       }
       this._usedIds.add(id);
       return id;
+    }
+    /** true when the selected values of a category are excluded rather than required */
+    _isExcluding(category) {
+      return own(this.cfx, category) && this.cfx[category] === true && category !== "Keyword" && category !== "Favourites";
     }
     _currentFilterValues(category) {
       return (Array.isArray(this.cfi[category]) ? this.cfi[category] : []).map(
@@ -1912,6 +1937,7 @@
     /** clear the filter */
     resetAll() {
       this.cfi = {};
+      this.cfx = {};
       this.myRowsMatching = [];
       this.createFilterForm();
       this._scheduleFilter();
@@ -2005,7 +2031,10 @@
       this.profileEnder("runCurrentFilter");
       return this;
     }
-    /** one test function per filtered category: groups are AND, values within a group are OR */
+    /**
+     * one test function per filtered category: groups are AND, values within a group are OR.
+     * Categories in `cfx` are inverted: a row must have NONE of the selected values.
+     */
     _buildTests() {
       return Object.keys(this.cfi).map((category) => {
         const searches = Array.isArray(this.cfi[category]) ? this.cfi[category] : [];
@@ -2039,7 +2068,7 @@
           const wanted = new Set(searches.map((s) => htmlToText(s.vtm).toLowerCase()));
           matchers = [(key) => wanted.has(key)];
         }
-        return (rowID) => {
+        const matchesAny = (rowID) => {
           const keys = this._keys(category, rowID);
           for (let i = 0; i < keys.length; i++) {
             for (let j = 0; j < matchers.length; j++) {
@@ -2048,6 +2077,7 @@
           }
           return false;
         };
+        return this._isExcluding(category) ? (rowID) => !matchesAny(rowID) : matchesAny;
       });
     }
     /** normalised, cached match keys for a row's values in a category */
@@ -2224,7 +2254,7 @@
       const attr = this.filterItemAttribute;
       const wanted = {};
       Object.keys(this.cfi).forEach((category) => {
-        wanted[category] = new Set(this._currentFilterValues(category));
+        if (!this._isExcluding(category)) wanted[category] = new Set(this._currentFilterValues(category));
       });
       const scope = this.useJSON ? [this.myTableBody] : this.myRowsVisible.map((id) => this._rowElements.get(id)).filter(Boolean);
       qsa(this.myTableBody, `.${this.selectedFilterItem}`).forEach(
@@ -2301,8 +2331,11 @@
         if (!cfi[category]) cfi[category] = [];
         cfi[category].push(entry);
       };
+      const cfx = {};
       let summary = "";
       let favouritesOn = false;
+      const excludedGroups = qsa(this.myFilterFormHolder, `.${this.filterGroupClass}.${this.excludingClass}`);
+      const excludedCategories = new Set(excludedGroups.map((group) => group.getAttribute("data-to-filter")));
       qsa(this.myFilterFormHolder, `.${this.filterGroupClass}`).forEach((group) => {
         const category = group.getAttribute("data-to-filter");
         const fieldType = (group.getAttribute("field-type") || "").toLowerCase();
@@ -2319,7 +2352,7 @@
                 if (phrase.length > 2) {
                   this.keywordToFilterFieldArray.forEach((mapped) => {
                     const dd = this.dataDictionary[mapped];
-                    if (!remaining || !dd) return;
+                    if (!remaining || !dd || excludedCategories.has(mapped)) return;
                     const option = dd.Options.find(
                       (o) => htmlToText(o).toLowerCase() === phrase.toLowerCase()
                     );
@@ -2366,11 +2399,15 @@
             default:
           }
         });
+        const excluding = group.classList.contains(this.excludingClass) && cfi[category] !== void 0;
+        if (excluding) cfx[category] = true;
         if (shown.length > 0) {
-          summary += `<li class="category"><strong>${this.getCategoryLabel(category)}:</strong> <span>${shown.map(escapeHtml).join("</span><span>")}</span></li>`;
+          const not = excluding ? `<em class="not">${escapeHtml(htmlToText(this.excludedSummaryLabel))}</em> ` : "";
+          summary += `<li class="category${excluding ? " excluded" : ""}"><strong>${this.getCategoryLabel(category)}:</strong> ${not}<span>${shown.map(escapeHtml).join("</span><span>")}</span></li>`;
         }
       });
       this.cfi = cfi;
+      this.cfx = cfx;
       const holder = this.myTableHolder;
       holder.classList.toggle(this.hasFavouritesInFilterClass, favouritesOn);
       const hasFilter = this.hasFilter();
@@ -2492,6 +2529,7 @@
         this.myTableHolder.classList.toggle(this.hasFavouritesClass, this.mfv.length > 0);
         if (forceFavs === true && this.hasFavourites) {
           this.cfi = { Favourites: FAVOURITE_FILTER() };
+          this.cfx = {};
           apply.cfi = true;
         }
         delete apply.mfv;
@@ -2693,8 +2731,14 @@
         return Array.isArray(value) ? value.filter(scalar).map(String) : void 0;
       case "cfc":
         return Array.isArray(value) ? value.filter(scalar).map(String) : void 0;
-      case "cfx":
-        return isPlainObject(value) ? value : void 0;
+      case "cfx": {
+        if (!isPlainObject(value)) return void 0;
+        const clean = {};
+        Object.keys(value).forEach((category) => {
+          if ([true, "true", 1, "1"].includes(value[category])) clean[category] = true;
+        });
+        return clean;
+      }
       default:
         return value;
     }

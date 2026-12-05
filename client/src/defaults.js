@@ -137,6 +137,11 @@ export function createDefaults() {
         keywordPlaceholder: 'separate phrases by comma',
         favouritesFilterLabel: '❤ ❤ ❤',
         inverseSelectionHTML: '<i class="material-icons">flip</i>',
+        inverseSelectionTitle: 'invert selection',
+        excludeSelectionHTML: '<i class="material-icons">block</i>',
+        excludeSelectionTitle: 'exclude the selection (instead of must have)',
+        /** shown in the "current filter" summary in front of excluded values */
+        excludedSummaryLabel: 'not',
         modalCloseLabel: 'close',
         errorMessage: 'ERROR!',
         loadErrorMessage: 'Error - trying it again ...',
@@ -205,6 +210,8 @@ export function createDefaults() {
         filterGroupClass: 'tfs-filter-column',
         groupLabelClass: 'tfs-group-label',
         inverseSelectionFilterClass: 'inverse-selection',
+        excludeSelectionFilterClass: 'exclude-selection',
+        excludingClass: 'excluding',
         sortAscClass: 'sort-asc',
         sortDescClass: 'sort-desc',
 
@@ -216,7 +223,7 @@ export function createDefaults() {
         cfi: {},
         /** reserved: categories that are OR instead of AND (kept in URLs for compatibility) */
         cfc: [],
-        /** reserved: category values to exclude (kept in URLs for compatibility) */
+        /** categories where the selected values are excluded instead of required: { Colour: true } */
         cfx: {},
         /** current sort: { sct: 'Price', sdi: 'asc' | 'desc' } */
         csr: {},

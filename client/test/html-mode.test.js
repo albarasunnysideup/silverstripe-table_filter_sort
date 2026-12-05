@@ -119,4 +119,50 @@ describe('HTML mode', () => {
         await flush();
         expect(names().sort()).toEqual(['Bob', 'Dave', 'Eve']);
     });
+
+    it('excludes the selection instead of requiring it', async () => {
+        const tfs = await mountHTML();
+        const country = group('Country');
+        country.querySelector('input[value="nz"]').checked = true;
+        click(country.querySelector('.exclude-selection'));
+        await flush();
+        expect(country.classList.contains('excluding')).toBe(true);
+        expect(tfs.cfx).toEqual({ Country: true });
+        expect(names().sort()).toEqual(['Bob', 'Dave', 'Eve']);
+        expect(text('.tfs-current-search-holder')).toContain('not');
+
+        // switching it off again requires the selection
+        click(country.querySelector('.exclude-selection'));
+        await flush();
+        expect(tfs.cfx).toEqual({});
+        expect(names().sort()).toEqual(['Alice', 'Carol']);
+    });
+
+    it('excludes rows that have ANY of the excluded values (multi value) and survives a form rebuild', async () => {
+        const tfs = await mountHTML();
+        const tag = group('Tag');
+        tag.querySelector('input[value="a"]').checked = true;
+        click(tag.querySelector('.exclude-selection'));
+        await flush();
+        expect(names().sort()).toEqual(['Bob', 'Carol', 'Dave']);
+
+        tfs.createFilterForm();
+        expect(group('Tag').classList.contains('excluding')).toBe(true);
+        expect(group('Tag').querySelector('input[value="a"]').checked).toBe(true);
+        expect(group('Tag').querySelector('.exclude-selection').getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('applies cfx from the URL and clears it on reset', async () => {
+        const tfs = await mountHTML();
+        tfs.applyState({ cfi: { Country: [{ vtm: 'au', ivl: 'AU' }] }, cfx: { Country: 'true', Bogus: 'no' } }, ['cfi', 'cfx']);
+        tfs.createFilterForm();
+        tfs.runCurrentFilter();
+        await flush();
+        expect(tfs.cfx).toEqual({ Country: true });
+        expect(names().sort()).toEqual(['Alice', 'Carol', 'Dave']);
+        tfs.resetAll();
+        await flush();
+        expect(tfs.cfx).toEqual({});
+        expect(names()).toHaveLength(5);
+    });
 });

@@ -102,6 +102,10 @@ export interface TableFilterSortOptions {
     keywordPlaceholder?: string;
     favouritesFilterLabel?: string;
     inverseSelectionHTML?: string;
+    inverseSelectionTitle?: string;
+    excludeSelectionHTML?: string;
+    excludeSelectionTitle?: string;
+    excludedSummaryLabel?: string;
     modalCloseLabel?: string;
     errorMessage?: string;
     loadErrorMessage?: string;
@@ -159,13 +163,16 @@ export interface TableFilterSortOptions {
     filterGroupClass?: string;
     groupLabelClass?: string;
     inverseSelectionFilterClass?: string;
+    excludeSelectionFilterClass?: string;
+    excludingClass?: string;
     sortAscClass?: string;
     sortDescClass?: string;
 
     // state
     cfi?: CurrentFilter;
     cfc?: string[];
-    cfx?: Record<string, unknown>;
+    /** categories whose selected values are excluded instead of required, e.g. `{ Colour: true }` */
+    cfx?: Record<string, boolean>;
     csr?: CurrentSort;
     pge?: number;
     mfv?: string[];

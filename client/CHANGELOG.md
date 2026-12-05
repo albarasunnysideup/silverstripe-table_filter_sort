@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- "Exclude" mode for checkbox and tag filters: a second (Material `block`) icon next to
+  the "invert selection" icon switches a filter from "must have one of these" to
+  "must have none of these". The state is stored in `cfx` (`{ Colour: true }`), so it is
+  kept in the URL and in saved filters. New options: `excludeSelectionHTML`,
+  `excludeSelectionTitle`, `excludeSelectionFilterClass`, `excludingClass`,
+  `excludedSummaryLabel`, `inverseSelectionTitle`.
+
 ## 2.0.0
 
 Complete rewrite. See [UPGRADING.md](UPGRADING.md) for details.

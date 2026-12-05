@@ -8,13 +8,15 @@
 [![Monthly Downloads](https://poser.pugx.org/sunnysideup/table_filter_sort/d/monthly)](https://packagist.org/packages/sunnysideup/table_filter_sort)
 
 
-## Documentation
+## TL;DR
 
+Filter a table using Javascript
 
+### use npm package in conjunction with this ...
+https://www.npmjs.com/package/table-filter-sort
 
- * [Developer Docs](docs/en/INDEX.md)
- * [User Guide](docs/en/userguide.md)
- * [API Docs](http://docs.ssmods.com/sunnysideup/table_filter_sort/classes.xhtml)
+### want to show model admin?
+define: `SS_TABLE_FILTER_SORT_SHOW_MOODEL_ADMIN`
 
 
 ## Requirements

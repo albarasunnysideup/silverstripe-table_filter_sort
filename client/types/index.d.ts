@@ -176,6 +176,10 @@ export interface TableFilterSortOptions {
     sortAscClass?: string;
     sortDescClass?: string;
     rankedClass?: string;
+    rankDismissedClass?: string;
+    rankResetSelector?: string;
+    rankResetLabel?: string;
+    rankResetTitle?: string;
 
     // state
     cfi?: CurrentFilter;
@@ -252,6 +256,8 @@ export class TableFilterSort {
 
     // extras
     runCurrentFilter(): this;
+    /** back to ranked order (best match first) for the current keyword search (keywordRanking) */
+    rankByBestMatch(): this;
     runCurrentSort(): this;
     toggleFilterForm(open?: boolean): Promise<this>;
     toggleFavouritesFilter(forceOn?: boolean): this;

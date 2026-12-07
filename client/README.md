@@ -182,7 +182,10 @@ Each category gets points for how well it matches, times its weight:
 
 Matches near the start of a value get up to 50% more, and an OR search scores as its best phrase.
 Rows with the same score keep the current sort order. Clicking a sort link sorts the results
-instead (the holder loses the `tfs-ranked` class); a new search ranks again. While ranked,
+instead (the holder loses the `tfs-ranked` class and gets `tfs-rank-dismissed`); a new search ranks again,
+and so does a "Best match first" button that is added next to the keyword field (or any element matching
+`rankResetSelector`, if the page has its own). The button only shows while the results are sorted by a column.
+`rankByBestMatch()` does the same from code. While ranked,
 `myRowScores` holds the score of each matching row.
 
 Any method can be replaced per instance by passing a function with the same

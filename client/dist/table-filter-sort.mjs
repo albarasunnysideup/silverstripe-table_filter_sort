@@ -268,6 +268,12 @@ function createDefaults() {
     sortDescClass: "sort-desc",
     /** on the holder while keyword results are in ranked order (keywordRanking) */
     rankedClass: "tfs-ranked",
+    /** on the holder while a keyword search is sorted by a column instead of ranked (keywordRanking) */
+    rankDismissedClass: "tfs-rank-dismissed",
+    /** keywordRanking: clicking an element matching this puts ranked order back (a button is added next to the keyword field when the page has none) */
+    rankResetSelector: ".tfs-rank-reset",
+    rankResetLabel: "Best match first",
+    rankResetTitle: "Order the results by how well they match your search",
     // ------------------------------------------------------------------
     // STATE - normally set from the URL / server, but you can preset it
     // ------------------------------------------------------------------
@@ -1609,6 +1615,10 @@ var TableFilterSort = class _TableFilterSort {
       if (quick) quick.value = input.value;
       this._scheduleFilter(this.keywordSearchDelay);
     });
+    this._listen(this.myTableHolder, "click", this.rankResetSelector, (event) => {
+      event.preventDefault();
+      this.rankByBestMatch();
+    });
     this._listen(inner, "click", `.${this.inverseSelectionFilterClass}`, (event, button) => {
       button.classList.toggle("flipped");
       qsa(button.parentElement, 'input[type="checkbox"]').forEach((cb) => {
@@ -1653,6 +1663,7 @@ var TableFilterSort = class _TableFilterSort {
       if (this._rankedRows) {
         this._rankingDismissedFor = this._rankingKey();
         this._setRankedRows(null);
+        this._showRankReset(true);
       }
       this.runCurrentSort();
     });
@@ -2236,6 +2247,7 @@ var TableFilterSort = class _TableFilterSort {
     const phrases = this.keywordRanking ? this._rankingPhrases() : [];
     const key = phrases.join("|");
     if (key !== this._rankingDismissedFor) this._rankingDismissedFor = null;
+    this._showRankReset(phrases.length > 0 && this._rankingDismissedFor !== null);
     if (phrases.length === 0 || this._rankingDismissedFor !== null) {
       this._setRankedRows(null);
       return;
@@ -2251,6 +2263,46 @@ var TableFilterSort = class _TableFilterSort {
     this.myRowScores = new Map(scored.map((s) => [s.rowID, s.score]));
     this.myRowsMatching = scored.map((s) => s.rowID);
     this._setRankedRows(this.myRowsMatching);
+  }
+  /**
+   * Back to ranked order (best match first) for the current keyword search,
+   * e.g. after the visitor sorted the results by a column.
+   */
+  rankByBestMatch() {
+    this._rankingDismissedFor = null;
+    this.runCurrentFilter();
+    return this;
+  }
+  /** shows the "best match first" button(s) only while a keyword search is sorted by a column */
+  _showRankReset(show2) {
+    if (show2) this._addRankResetButtons();
+    this.myTableHolder.classList.toggle(this.rankDismissedClass, show2);
+    qsa(this.myTableHolder, this.rankResetSelector).forEach((el) => {
+      el.hidden = !show2;
+    });
+  }
+  /**
+   * A "best match first" button next to each keyword field (the quick one in the header and the one in
+   * the filter form, as only one of them may be visible), unless the page has its own.
+   */
+  _addRankResetButtons() {
+    const cls = this.rankResetSelector.replace(/^\./, "");
+    if (qsa(this.myTableHolder, this.rankResetSelector).some((el) => !el.classList.contains(`${cls}-auto`))) return;
+    const inputs = qsa(this.myTableHolder, `${this.quickKeywordFilterSelector}, input[name="Keyword"]`);
+    inputs.forEach((input) => {
+      const next = input.nextElementSibling;
+      if (next && next.matches(this.rankResetSelector)) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `${cls} ${cls}-auto`;
+      button.textContent = this.rankResetLabel;
+      button.title = this.rankResetTitle;
+      button.hidden = true;
+      const wrap = document.createElement("span");
+      wrap.className = `${cls}-wrap`;
+      input.insertAdjacentElement("beforebegin", wrap);
+      wrap.append(input, button);
+    });
   }
   /** switch ranked order on (an array of row ids) or off (null), keeping table rows in step */
   _setRankedRows(rows) {

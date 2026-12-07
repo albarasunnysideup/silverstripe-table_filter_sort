@@ -227,6 +227,12 @@ export function createDefaults() {
         sortDescClass: 'sort-desc',
         /** on the holder while keyword results are in ranked order (keywordRanking) */
         rankedClass: 'tfs-ranked',
+        /** on the holder while a keyword search is sorted by a column instead of ranked (keywordRanking) */
+        rankDismissedClass: 'tfs-rank-dismissed',
+        /** keywordRanking: clicking an element matching this puts ranked order back (a button is added next to the keyword field when the page has none) */
+        rankResetSelector: '.tfs-rank-reset',
+        rankResetLabel: 'Best match first',
+        rankResetTitle: 'Order the results by how well they match your search',
 
         // ------------------------------------------------------------------
         // STATE - normally set from the URL / server, but you can preset it

@@ -341,8 +341,40 @@ li.tfs-save-and-load.save.filters,
   opacity: 1;
   background-color: var(--tfs-alert, crimson);
 }
-.tfs-filter-form-inner .excluding > ul label {
+.tfs-filter-form-inner .excluding > ul input:checked + label {
   text-decoration: line-through;
+}
+.tfs-holder .tfs-rank-reset-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.tfs-holder .tfs-rank-reset-wrap > input {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-bottom: 0 !important;
+}
+.tfs-holder .tfs-rank-reset {
+  display: inline-block;
+  flex: none;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0 10px;
+  height: var(--tfs-control-height, 30px);
+  border: 1px solid rgb(255 255 255 / .6);
+  border-radius: 3px;
+  background-color: #ffffff26;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tfs-holder .tfs-rank-reset[hidden] {
+  display: none;
+}
+.tfs-holder .tfs-rank-reset:hover,
+.tfs-holder .tfs-rank-reset:focus-visible {
+  background-color: #ffffff4d;
 }
 .tfs-holder .header-block .tfs-filter-column ul,
 .tfs-holder .header-block .tfs-filter-column ul li {

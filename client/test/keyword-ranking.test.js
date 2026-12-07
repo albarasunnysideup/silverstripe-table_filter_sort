@@ -155,4 +155,31 @@ describe('keywordRanking in HTML mode', () => {
         await flush(20);
         expect(names()).toEqual(['Main', 'Blair', 'Aimee', 'Ai']);
     });
+
+    it('a "best match first"" button puts the ranked order back after sorting by a column', async () => {
+        const tfs = await mountHTML({ keywordRanking: true, keywordRankingWeights: { Name: 10 } }, rows);
+        type(document.querySelector('input[name="QuickKeyword"]'), 'ai');
+        await flush(20);
+        expect(tfs.myTableHolder.classList.contains('tfs-rank-dismissed')).toBe(false);
+        click(document.querySelector('[data-sort-field="Name"]'));
+        await flush(20);
+        expect(tfs.myTableHolder.classList.contains('tfs-rank-dismissed')).toBe(true);
+        // one next to every keyword field (header and filter form)
+        const buttons = document.querySelectorAll('.tfs-rank-reset');
+        expect(buttons.length).toBe(document.querySelectorAll('input[name="QuickKeyword"], input[name="Keyword"]').length);
+        const button = buttons[buttons.length - 1];
+        expect(button.hidden).toBe(false);
+        expect(names()).toEqual(['Ai', 'Aimee', 'Blair', 'Main']);
+        click(button);
+        await flush(20);
+        expect(tfs.myTableHolder.classList.contains('tfs-rank-dismissed')).toBe(false);
+        expect(button.hidden).toBe(true);
+        expect(tfs.myTableHolder.classList.contains('tfs-ranked')).toBe(true);
+        expect(names()).toEqual(['Ai', 'Aimee', 'Main', 'Blair']);
+    });
+
+    it('does not add the button when ranking is off', async () => {
+        await mountHTML({}, rows);
+        expect(document.querySelector('.tfs-rank-reset')).toBeNull();
+    });
 });

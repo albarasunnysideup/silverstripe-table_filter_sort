@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- keywordRanking: a "Best match first" button next to the keyword field puts the ranked order back after
+  the visitor sorted the results by a column (`rankByBestMatch()`, `rankResetSelector`, `rankResetLabel`,
+  `rankDismissedClass`).
 - `keywordIgnoreCategories` (empty by default): categories the keyword search does not look in, so
   e.g. branch names or links no longer make a row match. They can still be filtered and shown.
 - `keywordRanking` (off by default): keyword search results are ordered by a points score, best
@@ -17,6 +20,9 @@
   kept in the URL and in saved filters. New options: `excludeSelectionHTML`,
   `excludeSelectionTitle`, `excludeSelectionFilterClass`, `excludingClass`,
   `excludedSummaryLabel`, `inverseSelectionTitle`.
+
+### Fixed
+- Excluding values in a filter group now only crosses out the selected values, not the whole list.
 
 ## 2.0.0
 

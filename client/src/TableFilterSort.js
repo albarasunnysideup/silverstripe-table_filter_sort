@@ -760,6 +760,11 @@ export class TableFilterSort {
             if (quick) quick.value = input.value;
             this._scheduleFilter(this.keywordSearchDelay);
         });
+        // "best match first": puts ranked order back after the visitor sorted by a column (keywordRanking)
+        this._listen(this.myTableHolder, 'click', this.rankResetSelector, (event) => {
+            event.preventDefault();
+            this.rankByBestMatch();
+        });
         this._listen(inner, 'click', `.${this.inverseSelectionFilterClass}`, (event, button) => {
             button.classList.toggle('flipped');
             qsa(button.parentElement, 'input[type="checkbox"]').forEach((cb) => {
@@ -807,6 +812,7 @@ export class TableFilterSort {
             if (this._rankedRows) {
                 this._rankingDismissedFor = this._rankingKey();
                 this._setRankedRows(null);
+                this._showRankReset(true);
             }
             this.runCurrentSort();
         });
@@ -1469,6 +1475,8 @@ export class TableFilterSort {
         const phrases = this.keywordRanking ? this._rankingPhrases() : [];
         const key = phrases.join('|');
         if (key !== this._rankingDismissedFor) this._rankingDismissedFor = null;
+        // a keyword search the visitor re-sorted: the "best match first" button can bring ranking back
+        this._showRankReset(phrases.length > 0 && this._rankingDismissedFor !== null);
         if (phrases.length === 0 || this._rankingDismissedFor !== null) {
             this._setRankedRows(null);
             return;
@@ -1484,6 +1492,50 @@ export class TableFilterSort {
         this.myRowScores = new Map(scored.map((s) => [s.rowID, s.score]));
         this.myRowsMatching = scored.map((s) => s.rowID);
         this._setRankedRows(this.myRowsMatching);
+    }
+
+    /**
+     * Back to ranked order (best match first) for the current keyword search,
+     * e.g. after the visitor sorted the results by a column.
+     */
+    rankByBestMatch() {
+        this._rankingDismissedFor = null;
+        this.runCurrentFilter();
+        return this;
+    }
+
+    /** shows the "best match first" button(s) only while a keyword search is sorted by a column */
+    _showRankReset(show) {
+        if (show) this._addRankResetButtons();
+        this.myTableHolder.classList.toggle(this.rankDismissedClass, show);
+        qsa(this.myTableHolder, this.rankResetSelector).forEach((el) => {
+            el.hidden = !show;
+        });
+    }
+
+    /**
+     * A "best match first" button next to each keyword field (the quick one in the header and the one in
+     * the filter form, as only one of them may be visible), unless the page has its own.
+     */
+    _addRankResetButtons() {
+        const cls = this.rankResetSelector.replace(/^\./, '');
+        if (qsa(this.myTableHolder, this.rankResetSelector).some((el) => !el.classList.contains(`${cls}-auto`))) return;
+        const inputs = qsa(this.myTableHolder, `${this.quickKeywordFilterSelector}, input[name="Keyword"]`);
+        inputs.forEach((input) => {
+            const next = input.nextElementSibling;
+            if (next && next.matches(this.rankResetSelector)) return;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `${cls} ${cls}-auto`;
+            button.textContent = this.rankResetLabel;
+            button.title = this.rankResetTitle;
+            button.hidden = true;
+            // input and button side by side, so the button takes no extra line
+            const wrap = document.createElement('span');
+            wrap.className = `${cls}-wrap`;
+            input.insertAdjacentElement('beforebegin', wrap);
+            wrap.append(input, button);
+        });
     }
 
     /** switch ranked order on (an array of row ids) or off (null), keeping table rows in step */

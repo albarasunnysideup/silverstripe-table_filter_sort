@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- `keywordIgnoreCategories` (empty by default): categories the keyword search does not look in, so
+  e.g. branch names or links no longer make a row match. They can still be filtered and shown.
 - `keywordRanking` (off by default): keyword search results are ordered by a points score, best
   match first, instead of by the current sort. Whole-value, whole-word and phrase matches score
   highest, matches inside other words lowest, and each category can be weighted with

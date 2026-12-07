@@ -160,6 +160,7 @@ The most useful ones:
 | `filtersParentPageID` / `favouritesParentPageID` | `''` | enable saving filters / favourites on the server |
 | `serverConnectionURL` | `'/tfs/'` | the server endpoint |
 | `keywordSearchDelay` | `150` | ms to wait while typing |
+| `keywordIgnoreCategories` | `[]` | categories the keyword search does not look in, e.g. `['Branches', 'URL']` (still filterable and shown) |
 | `keywordRanking` | `false` | order keyword results by how well they match (see below) |
 | `keywordRankingWeights` | `{}` | `keywordRanking`: weight per category, e.g. `{ Name: 10, Tags: 6, Description: 2 }` |
 | `keywordRankingOtherWeight` | `1` | `keywordRanking`: weight for categories not in `keywordRankingWeights` (`0` = ignore) |

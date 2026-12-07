@@ -111,6 +111,8 @@ function createDefaults() {
     millisecondsBetweenActionsShort: 20,
     /** debounce (ms) for "rows per page" input and scroll-after-render */
     millisecondsBetweenActionsLong: 300,
+    /** categories the keyword search does not look in, e.g. ['Branches', 'URL'] (they can still be filtered and shown) */
+    keywordIgnoreCategories: [],
     /** debounce (ms) while typing in a keyword field */
     keywordSearchDelay: 150,
     /**
@@ -1265,15 +1267,17 @@ var TableFilterSort = class _TableFilterSort {
   /** fill the data dictionary (Values + Options) and the keyword index */
   filterItemCollector() {
     this.profileStarter("filterItemCollector");
+    const ignored = new Set(Array.isArray(this.keywordIgnoreCategories) ? this.keywordIgnoreCategories : []);
     Object.keys(this.rowRawData).forEach((rowID) => {
       const rowData = this.rowRawData[rowID];
       const keywords = [];
       Object.keys(rowData).forEach((category) => {
         this.dataDictionaryBuildCategory(category);
         const values = Array.isArray(rowData[category]) ? rowData[category] : [rowData[category]];
+        const searchable = !ignored.has(category);
         values.forEach((value) => {
           this.addValueToRow(category, rowID, value);
-          keywords.push(joinRecursively(value, " "));
+          if (searchable) keywords.push(joinRecursively(value, " "));
         });
       });
       this.addValueToRow("Keyword", rowID, htmlToText(keywords.join(" ")).replace(/\s+/g, " "));
@@ -2214,7 +2218,9 @@ var TableFilterSort = class _TableFilterSort {
     if (!texts) {
       texts = {};
       const rowData = this.rowRawData[rowID] || {};
+      const ignored = Array.isArray(this.keywordIgnoreCategories) ? this.keywordIgnoreCategories : [];
       Object.keys(rowData).forEach((category) => {
+        if (ignored.includes(category)) return;
         const values = Array.isArray(rowData[category]) ? rowData[category] : [rowData[category]];
         texts[category] = values.filter((value) => value !== false && value !== null && value !== void 0).map((value) => normaliseForRanking(htmlToText(joinRecursively(value, " ")))).filter(Boolean);
       });

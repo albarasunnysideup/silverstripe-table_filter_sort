@@ -58,6 +58,8 @@ export function createDefaults() {
         millisecondsBetweenActionsShort: 20,
         /** debounce (ms) for "rows per page" input and scroll-after-render */
         millisecondsBetweenActionsLong: 300,
+        /** categories the keyword search does not look in, e.g. ['Branches', 'URL'] (they can still be filtered and shown) */
+        keywordIgnoreCategories: [],
         /** debounce (ms) while typing in a keyword field */
         keywordSearchDelay: 150,
         /**

@@ -64,6 +64,8 @@ export interface TableFilterSortOptions {
     millisecondsBetweenActionsShort?: number;
     millisecondsBetweenActionsLong?: number;
     keywordSearchDelay?: number;
+    /** categories the keyword search does not look in */
+    keywordIgnoreCategories?: string[];
     /** order keyword search results by match score, best first */
     keywordRanking?: boolean;
     /** keywordRanking: weight per category */

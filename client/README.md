@@ -160,7 +160,30 @@ The most useful ones:
 | `filtersParentPageID` / `favouritesParentPageID` | `''` | enable saving filters / favourites on the server |
 | `serverConnectionURL` | `'/tfs/'` | the server endpoint |
 | `keywordSearchDelay` | `150` | ms to wait while typing |
+| `keywordIgnoreCategories` | `[]` | categories the keyword search does not look in, e.g. `['Branches', 'URL']` (still filterable and shown) |
+| `keywordRanking` | `false` | order keyword results by how well they match (see below) |
+| `keywordRankingWeights` | `{}` | `keywordRanking`: weight per category, e.g. `{ Name: 10, Tags: 6, Description: 2 }` |
+| `keywordRankingOtherWeight` | `1` | `keywordRanking`: weight for categories not in `keywordRankingWeights` (`0` = ignore) |
 | `templateCompiler` | built-in doT | any `(template) => (data) => html` |
+
+#### Keyword ranking
+
+With `keywordRanking: true`, a keyword search puts the best matches first instead of keeping
+the current sort. Nothing is removed: the same rows match, only the order changes.
+Each category gets points for how well it matches, times its weight:
+
+| Match | Points |
+| --- | --- |
+| the whole value is the search (a module called "ai" for "ai") | 8 |
+| a search word is a whole word | 3 |
+| a search word starts a word ("map" in "maps") | 1.5 |
+| a search word is only inside another word ("ai" in "email") | 0.25 |
+| all words of a phrase next to each other | +1.5 |
+
+Matches near the start of a value get up to 50% more, and an OR search scores as its best phrase.
+Rows with the same score keep the current sort order. Clicking a sort link sorts the results
+instead (the holder loses the `tfs-ranked` class); a new search ranks again. While ranked,
+`myRowScores` holds the score of each matching row.
 
 Any method can be replaced per instance by passing a function with the same
 name, e.g. `{ makeFieldForForm(type, category, tabIndex, value) { … } }`.

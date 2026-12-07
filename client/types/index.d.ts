@@ -64,6 +64,14 @@ export interface TableFilterSortOptions {
     millisecondsBetweenActionsShort?: number;
     millisecondsBetweenActionsLong?: number;
     keywordSearchDelay?: number;
+    /** categories the keyword search does not look in */
+    keywordIgnoreCategories?: string[];
+    /** order keyword search results by match score, best first */
+    keywordRanking?: boolean;
+    /** keywordRanking: weight per category */
+    keywordRankingWeights?: Record<string, number>;
+    /** keywordRanking: weight for categories not in keywordRankingWeights */
+    keywordRankingOtherWeight?: number;
     slideDuration?: number;
     tagMinChars?: number;
     tagMaxItems?: number;
@@ -167,6 +175,7 @@ export interface TableFilterSortOptions {
     excludingClass?: string;
     sortAscClass?: string;
     sortDescClass?: string;
+    rankedClass?: string;
 
     // state
     cfi?: CurrentFilter;
@@ -228,6 +237,8 @@ export class TableFilterSort {
     myRowsSorted: string[];
     myRowsMatching: string[];
     myRowsVisible: string[];
+    /** score per matching row while keyword results are ranked (keywordRanking), otherwise null */
+    myRowScores: Map<string, number> | null;
 
     // v1 API
     getVar<T = unknown>(name: string): T;

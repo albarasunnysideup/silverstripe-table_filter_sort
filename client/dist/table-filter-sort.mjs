@@ -113,6 +113,15 @@ function createDefaults() {
     millisecondsBetweenActionsLong: 300,
     /** debounce (ms) while typing in a keyword field */
     keywordSearchDelay: 150,
+    /**
+     * order keyword search results by how well they match (best first) instead of by the current sort.
+     * Clicking a sort link still sorts the results; a new search ranks them again.
+     */
+    keywordRanking: false,
+    /** keywordRanking: weight per category, e.g. { Name: 10, Tags: 6, Description: 2 } */
+    keywordRankingWeights: {},
+    /** keywordRanking: weight for categories not listed in keywordRankingWeights (0 = ignore them) */
+    keywordRankingOtherWeight: 1,
     /** duration (ms) of open/close animations, 0 = none (reduced-motion users never get animations) */
     slideDuration: 200,
     /** min characters before the tag autocomplete suggests anything */
@@ -255,6 +264,8 @@ function createDefaults() {
     excludingClass: "excluding",
     sortAscClass: "sort-asc",
     sortDescClass: "sort-desc",
+    /** on the holder while keyword results are in ranked order (keywordRanking) */
+    rankedClass: "tfs-ranked",
     // ------------------------------------------------------------------
     // STATE - normally set from the URL / server, but you can preset it
     // ------------------------------------------------------------------
@@ -906,6 +917,74 @@ function writeJSON(key, value) {
   }
 }
 
+// src/lib/ranking.js
+var RANK_POINTS = {
+  exact: 8,
+  wholeWord: 3,
+  wordStart: 1.5,
+  inside: 0.25,
+  phrase: 1.5
+};
+var START_BONUS_LENGTH = 40;
+var NOT_A_WORD = /[^\p{L}\p{N}]+/gu;
+function normaliseForRanking(text) {
+  return String(text ?? "").toLowerCase().replace(NOT_A_WORD, " ").trim();
+}
+function startBonus(position) {
+  return 1 + 0.5 * Math.max(0, 1 - position / START_BONUS_LENGTH);
+}
+function wordPoints(text, word) {
+  let best = 0;
+  let from = 0;
+  while (from <= text.length) {
+    const at = text.indexOf(word, from);
+    if (at === -1) break;
+    const startsWord = at === 0 || text[at - 1] === " ";
+    const end = at + word.length;
+    const endsWord = end === text.length || text[end] === " ";
+    let points = RANK_POINTS.inside;
+    if (startsWord && endsWord) points = RANK_POINTS.wholeWord;
+    else if (startsWord) points = RANK_POINTS.wordStart;
+    points *= startBonus(at);
+    if (points > best) best = points;
+    from = at + 1;
+  }
+  return best;
+}
+function fieldPoints(text, phrase) {
+  if (!text || !phrase) return 0;
+  if (text === phrase) return RANK_POINTS.exact * startBonus(0);
+  const words = phrase.split(" ");
+  let points = 0;
+  words.forEach((word) => {
+    points += wordPoints(text, word);
+  });
+  points /= words.length;
+  if (words.length > 1) {
+    const at = ` ${text} `.indexOf(` ${phrase} `);
+    if (at !== -1) points += RANK_POINTS.phrase * startBonus(at);
+  }
+  return points;
+}
+function rowScore(fieldTexts, phrases, weights, otherWeight) {
+  let best = 0;
+  phrases.forEach((phrase) => {
+    let total = 0;
+    Object.keys(fieldTexts).forEach((field) => {
+      const weight = Object.prototype.hasOwnProperty.call(weights, field) ? weights[field] : otherWeight;
+      if (!weight) return;
+      let fieldBest = 0;
+      fieldTexts[field].forEach((text) => {
+        const points = fieldPoints(text, phrase);
+        if (points > fieldBest) fieldBest = points;
+      });
+      total += weight * fieldBest;
+    });
+    if (total > best) best = total;
+  });
+  return best;
+}
+
 // src/TableFilterSort.js
 var own = (obj, key) => obj != null && Object.prototype.hasOwnProperty.call(obj, key);
 var unhide = (el) => {
@@ -964,6 +1043,10 @@ var TableFilterSort = class _TableFilterSort {
     this.windowTimeoutStore = {};
     this._offs = [];
     this._keyCache = {};
+    this._rankTextCache = /* @__PURE__ */ new Map();
+    this._rankedRows = null;
+    this.myRowScores = null;
+    this._rankingDismissedFor = null;
     this._optionSets = {};
     this._dirtyOptions = /* @__PURE__ */ new Set();
     this._rowElements = /* @__PURE__ */ new Map();
@@ -1563,6 +1646,10 @@ var TableFilterSort = class _TableFilterSort {
         sdi: link.getAttribute("data-sort-direction") || "asc",
         sct: link.getAttribute("data-sort-field")
       };
+      if (this._rankedRows) {
+        this._rankingDismissedFor = this._rankingKey();
+        this._setRankedRows(null);
+      }
       this.runCurrentSort();
     });
   }
@@ -2015,6 +2102,7 @@ var TableFilterSort = class _TableFilterSort {
     } else {
       this.myRowsMatching = this.myRowsSorted.slice();
     }
+    this._rankKeywordResults();
     if (!this.useJSON) {
       const matches = new Set(this.myRowsMatching);
       this._rowElements.forEach((row, rowID) => {
@@ -2105,6 +2193,84 @@ var TableFilterSort = class _TableFilterSort {
   }
   _invalidateKeys(category, rowID) {
     if (this._keyCache[category]) this._keyCache[category].delete(rowID);
+    this._rankTextCache.delete(rowID);
+  }
+  // =====================================================================
+  // KEYWORD RANKING (keywordRanking option)
+  // =====================================================================
+  /** the keyword search phrases, normalised for ranking ([] = no keyword search) */
+  _rankingPhrases() {
+    const searches = Array.isArray(this.cfi.Keyword) ? this.cfi.Keyword : [];
+    if (this._isExcluding("Keyword")) return [];
+    return searches.map((search) => normaliseForRanking(htmlToText(String(search.vtm ?? "")))).filter(Boolean);
+  }
+  /** identifies the current keyword search */
+  _rankingKey() {
+    return this._rankingPhrases().join("|");
+  }
+  /** normalised texts per category for a row (cached) */
+  _rankingTexts(rowID) {
+    let texts = this._rankTextCache.get(rowID);
+    if (!texts) {
+      texts = {};
+      const rowData = this.rowRawData[rowID] || {};
+      Object.keys(rowData).forEach((category) => {
+        const values = Array.isArray(rowData[category]) ? rowData[category] : [rowData[category]];
+        texts[category] = values.filter((value) => value !== false && value !== null && value !== void 0).map((value) => normaliseForRanking(htmlToText(joinRecursively(value, " ")))).filter(Boolean);
+      });
+      this._rankTextCache.set(rowID, texts);
+    }
+    return texts;
+  }
+  /**
+   * With keywordRanking on and a keyword search active, put the matching rows in order of
+   * score (best first). Rows with the same score keep the current sort order.
+   */
+  _rankKeywordResults() {
+    const phrases = this.keywordRanking ? this._rankingPhrases() : [];
+    const key = phrases.join("|");
+    if (key !== this._rankingDismissedFor) this._rankingDismissedFor = null;
+    if (phrases.length === 0 || this._rankingDismissedFor !== null) {
+      this._setRankedRows(null);
+      return;
+    }
+    const weights = this.keywordRankingWeights || {};
+    const otherWeight = Number(this.keywordRankingOtherWeight) || 0;
+    const scored = this.myRowsMatching.map((rowID, index) => ({
+      rowID,
+      index,
+      score: rowScore(this._rankingTexts(rowID), phrases, weights, otherWeight)
+    }));
+    scored.sort((a, b) => b.score - a.score || a.index - b.index);
+    this.myRowScores = new Map(scored.map((s) => [s.rowID, s.score]));
+    this.myRowsMatching = scored.map((s) => s.rowID);
+    this._setRankedRows(this.myRowsMatching);
+  }
+  /** switch ranked order on (an array of row ids) or off (null), keeping table rows in step */
+  _setRankedRows(rows) {
+    const wasRanked = this._rankedRows !== null;
+    this._rankedRows = rows;
+    if (rows === null) this.myRowScores = null;
+    this.myTableHolder.classList.toggle(this.rankedClass, rows !== null);
+    if (!this.useJSON && (rows !== null || wasRanked)) {
+      const fragment = document.createDocumentFragment();
+      const placed = /* @__PURE__ */ new Set();
+      (rows || []).forEach((rowID) => {
+        const row = this._rowElements.get(rowID);
+        if (row) {
+          fragment.append(row);
+          placed.add(rowID);
+        }
+      });
+      this.myRowsSorted.forEach((rowID) => {
+        if (placed.has(rowID)) return;
+        const row = this._rowElements.get(rowID);
+        if (row) fragment.append(row);
+      });
+      this.myTableBody.append(fragment);
+    }
+    if (rows === null && wasRanked) this._emit("rank", { ranked: false });
+    if (rows !== null) this._emit("rank", { ranked: true, matchCount: rows.length });
   }
   /** go to a page (0 based) */
   gotoPage(page, force = false) {
@@ -2163,8 +2329,9 @@ var TableFilterSort = class _TableFilterSort {
     const matches = hasFilter ? new Set(this.myRowsMatching) : null;
     const visible = [];
     let matchCount = 0;
-    for (let i = 0; i < this.myRowsSorted.length; i++) {
-      const rowID = this.myRowsSorted[i];
+    const order = this._rankedRows || this.myRowsSorted;
+    for (let i = 0; i < order.length; i++) {
+      const rowID = order[i];
       if (!matches || matches.has(rowID)) {
         matchCount += 1;
         if (matchCount > minRow && visible.length < this.visibleRowCount) {

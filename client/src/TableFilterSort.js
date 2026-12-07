@@ -42,6 +42,7 @@ import { postForm, getJSON } from './lib/http.js';
 import { openIframeModal } from './lib/modal.js';
 import { Autocomplete } from './lib/autocomplete.js';
 import { readJSON, writeJSON } from './lib/storage.js';
+import { normaliseForRanking, rowScore } from './lib/ranking.js';
 
 const own = (obj, key) => obj != null && Object.prototype.hasOwnProperty.call(obj, key);
 /** undo an inline `display: none` (like jQuery.show for elements CSS does not hide) */
@@ -109,6 +110,13 @@ export class TableFilterSort {
         this.windowTimeoutStore = {};
         this._offs = [];
         this._keyCache = {};
+        this._rankTextCache = new Map();
+        /** rows in ranked order while a keyword search is ranked (null = use the current sort) */
+        this._rankedRows = null;
+        /** score per matching row while ranked (Map rowID => score), for debugging and themes */
+        this.myRowScores = null;
+        /** the keyword search the visitor re-sorted by clicking a sort link (not ranked again until it changes) */
+        this._rankingDismissedFor = null;
         this._optionSets = {};
         this._dirtyOptions = new Set();
         this._rowElements = new Map();
@@ -792,6 +800,11 @@ export class TableFilterSort {
                 sdi: link.getAttribute('data-sort-direction') || 'asc',
                 sct: link.getAttribute('data-sort-field'),
             };
+            // the visitor chose an order: stop ranking this search
+            if (this._rankedRows) {
+                this._rankingDismissedFor = this._rankingKey();
+                this._setRankedRows(null);
+            }
             this.runCurrentSort();
         });
     }
@@ -1302,6 +1315,7 @@ export class TableFilterSort {
         } else {
             this.myRowsMatching = this.myRowsSorted.slice();
         }
+        this._rankKeywordResults();
 
         if (!this.useJSON) {
             const matches = new Set(this.myRowsMatching);
@@ -1403,6 +1417,95 @@ export class TableFilterSort {
 
     _invalidateKeys(category, rowID) {
         if (this._keyCache[category]) this._keyCache[category].delete(rowID);
+        this._rankTextCache.delete(rowID);
+    }
+
+    // =====================================================================
+    // KEYWORD RANKING (keywordRanking option)
+    // =====================================================================
+
+    /** the keyword search phrases, normalised for ranking ([] = no keyword search) */
+    _rankingPhrases() {
+        const searches = Array.isArray(this.cfi.Keyword) ? this.cfi.Keyword : [];
+        if (this._isExcluding('Keyword')) return [];
+        return searches
+            .map((search) => normaliseForRanking(htmlToText(String(search.vtm ?? ''))))
+            .filter(Boolean);
+    }
+
+    /** identifies the current keyword search */
+    _rankingKey() {
+        return this._rankingPhrases().join('|');
+    }
+
+    /** normalised texts per category for a row (cached) */
+    _rankingTexts(rowID) {
+        let texts = this._rankTextCache.get(rowID);
+        if (!texts) {
+            texts = {};
+            const rowData = this.rowRawData[rowID] || {};
+            Object.keys(rowData).forEach((category) => {
+                const values = Array.isArray(rowData[category]) ? rowData[category] : [rowData[category]];
+                texts[category] = values
+                    .filter((value) => value !== false && value !== null && value !== undefined)
+                    .map((value) => normaliseForRanking(htmlToText(joinRecursively(value, ' '))))
+                    .filter(Boolean);
+            });
+            this._rankTextCache.set(rowID, texts);
+        }
+        return texts;
+    }
+
+    /**
+     * With keywordRanking on and a keyword search active, put the matching rows in order of
+     * score (best first). Rows with the same score keep the current sort order.
+     */
+    _rankKeywordResults() {
+        const phrases = this.keywordRanking ? this._rankingPhrases() : [];
+        const key = phrases.join('|');
+        if (key !== this._rankingDismissedFor) this._rankingDismissedFor = null;
+        if (phrases.length === 0 || this._rankingDismissedFor !== null) {
+            this._setRankedRows(null);
+            return;
+        }
+        const weights = this.keywordRankingWeights || {};
+        const otherWeight = Number(this.keywordRankingOtherWeight) || 0;
+        const scored = this.myRowsMatching.map((rowID, index) => ({
+            rowID,
+            index,
+            score: rowScore(this._rankingTexts(rowID), phrases, weights, otherWeight),
+        }));
+        scored.sort((a, b) => b.score - a.score || a.index - b.index);
+        this.myRowScores = new Map(scored.map((s) => [s.rowID, s.score]));
+        this.myRowsMatching = scored.map((s) => s.rowID);
+        this._setRankedRows(this.myRowsMatching);
+    }
+
+    /** switch ranked order on (an array of row ids) or off (null), keeping table rows in step */
+    _setRankedRows(rows) {
+        const wasRanked = this._rankedRows !== null;
+        this._rankedRows = rows;
+        if (rows === null) this.myRowScores = null;
+        this.myTableHolder.classList.toggle(this.rankedClass, rows !== null);
+        if (!this.useJSON && (rows !== null || wasRanked)) {
+            const fragment = document.createDocumentFragment();
+            const placed = new Set();
+            (rows || []).forEach((rowID) => {
+                const row = this._rowElements.get(rowID);
+                if (row) {
+                    fragment.append(row);
+                    placed.add(rowID);
+                }
+            });
+            this.myRowsSorted.forEach((rowID) => {
+                if (placed.has(rowID)) return;
+                const row = this._rowElements.get(rowID);
+                if (row) fragment.append(row);
+            });
+            this.myTableBody.append(fragment);
+        }
+        if (rows === null && wasRanked) this._emit('rank', { ranked: false });
+        if (rows !== null) this._emit('rank', { ranked: true, matchCount: rows.length });
     }
 
     /** go to a page (0 based) */
@@ -1472,8 +1575,9 @@ export class TableFilterSort {
         const matches = hasFilter ? new Set(this.myRowsMatching) : null;
         const visible = [];
         let matchCount = 0;
-        for (let i = 0; i < this.myRowsSorted.length; i++) {
-            const rowID = this.myRowsSorted[i];
+        const order = this._rankedRows || this.myRowsSorted;
+        for (let i = 0; i < order.length; i++) {
+            const rowID = order[i];
             if (!matches || matches.has(rowID)) {
                 matchCount += 1;
                 if (matchCount > minRow && visible.length < this.visibleRowCount) {

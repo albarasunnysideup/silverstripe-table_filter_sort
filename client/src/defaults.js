@@ -60,6 +60,15 @@ export function createDefaults() {
         millisecondsBetweenActionsLong: 300,
         /** debounce (ms) while typing in a keyword field */
         keywordSearchDelay: 150,
+        /**
+         * order keyword search results by how well they match (best first) instead of by the current sort.
+         * Clicking a sort link still sorts the results; a new search ranks them again.
+         */
+        keywordRanking: false,
+        /** keywordRanking: weight per category, e.g. { Name: 10, Tags: 6, Description: 2 } */
+        keywordRankingWeights: {},
+        /** keywordRanking: weight for categories not listed in keywordRankingWeights (0 = ignore them) */
+        keywordRankingOtherWeight: 1,
         /** duration (ms) of open/close animations, 0 = none (reduced-motion users never get animations) */
         slideDuration: 200,
         /** min characters before the tag autocomplete suggests anything */
@@ -214,6 +223,8 @@ export function createDefaults() {
         excludingClass: 'excluding',
         sortAscClass: 'sort-asc',
         sortDescClass: 'sort-desc',
+        /** on the holder while keyword results are in ranked order (keywordRanking) */
+        rankedClass: 'tfs-ranked',
 
         // ------------------------------------------------------------------
         // STATE - normally set from the URL / server, but you can preset it

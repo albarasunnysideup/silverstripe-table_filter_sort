@@ -3,6 +3,12 @@
 ## Unreleased
 
 ### Added
+- `keywordRanking` (off by default): keyword search results are ordered by a points score, best
+  match first, instead of by the current sort. Whole-value, whole-word and phrase matches score
+  highest, matches inside other words lowest, and each category can be weighted with
+  `keywordRankingWeights` / `keywordRankingOtherWeight`. Clicking a sort link still sorts the
+  results. New class `tfs-ranked` (`rankedClass`) on the holder while ranked, a `rank` event and
+  `myRowScores`.
 - "Exclude" mode for checkbox and tag filters: a second (Material `block`) icon next to
   the "invert selection" icon switches a filter from "must have one of these" to
   "must have none of these". The state is stored in `cfx` (`{ Colour: true }`), so it is
